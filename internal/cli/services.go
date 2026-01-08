@@ -62,7 +62,11 @@ var lsServicesCmd = &cobra.Command{
 			services = filterServiceByName(services, Filter)
 		}
 
-		printServicesTable(services)
+		if isJSONOutput() {
+			outputJSON(services)
+		} else {
+			printServicesTable(services)
+		}
 	},
 }
 
@@ -85,6 +89,8 @@ var getServiceCmd = &cobra.Command{
 
 		if AuthInfo {
 			fmt.Println(service.Provider.AuthenticationInfo)
+		} else if isJSONOutput() {
+			outputJSON(service)
 		} else {
 			printServiceTable(service)
 		}

@@ -6,7 +6,48 @@ import (
 	"github.com/muesli/termenv"
 )
 
+type EnvInfo struct {
+	ASCII                          bool   `json:"ascii"`
+	Verbose                        bool   `json:"verbose"`
+	KeystorePassword               string `json:"keystorePassword"`
+	RootKeystorePath               string `json:"rootKeystorePath"`
+	RootKeystoreAlias              string `json:"rootKeystoreAlias"`
+	CloudKeystorePath              string `json:"cloudKeystorePath"`
+	CloudKeystoreAlias             string `json:"cloudKeystoreAlias"`
+	SysOpsKeystorePath             string `json:"sysOpsKeystorePath"`
+	Truststore                     string `json:"truststore"`
+	ArrowheadTLS                   bool   `json:"arrowheadTLS"`
+	ArrowheadAuthorizationHost     string `json:"arrowheadAuthorizationHost"`
+	ArrowheadAuthorizationPort     int    `json:"arrowheadAuthorizationPort"`
+	ArrowheadServiceRegistryHost   string `json:"arrowheadServiceRegistryHost"`
+	ArrowheadServiceRegistryPort   int    `json:"arrowheadServiceRegistryPort"`
+	ArrowheadOrchestratorHost      string `json:"arrowheadOrchestratorHost"`
+	ArrowheadOrchestratorPort      int    `json:"arrowheadOrchestratorPort"`
+}
+
 func printEnvTable() {
+	if isJSONOutput() {
+		envInfo := EnvInfo{
+			ASCII:                        ASCII,
+			Verbose:                      Verbose,
+			KeystorePassword:             KeystorePassword,
+			RootKeystorePath:             RootKeystorePath,
+			RootKeystoreAlias:            RootKeystoreAlias,
+			CloudKeystorePath:            CloudKeystorePath,
+			CloudKeystoreAlias:           CloudKeystoreAlias,
+			SysOpsKeystorePath:           SysOpsKeystorePath,
+			Truststore:                   Truststore,
+			ArrowheadTLS:                 ArrowheadTLS,
+			ArrowheadAuthorizationHost:    ArrowheadAuthorizationHost,
+			ArrowheadAuthorizationPort:    ArrowheadAuthorizationPort,
+			ArrowheadServiceRegistryHost:  ArrowheadServiceRegistryHost,
+			ArrowheadServiceRegistryPort:  ArrowheadServiceRegistryPort,
+			ArrowheadOrchestratorHost:     ArrowheadOrchestratorHost,
+			ArrowheadOrchestratorPort:     ArrowheadOrchestratorPort,
+		}
+		outputJSON(envInfo)
+		return
+	}
 	t, theme := createTable(1)
 
 	ascii := "false"

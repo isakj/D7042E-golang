@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io/ioutil"
 	"os"
 	"strconv"
@@ -71,6 +73,16 @@ func CheckError(err error) {
 
 func formatTimestamp(timestamp string) string {
 	return strings.Replace(timestamp, "T", " ", 1)
+}
+
+func outputJSON(data interface{}) {
+	jsonBytes, err := json.MarshalIndent(data, "", "  ")
+	CheckError(err)
+	fmt.Println(string(jsonBytes))
+}
+
+func isJSONOutput() bool {
+	return OutputFormat == "json"
 }
 
 func generateCert(systemName string) (string, error) {

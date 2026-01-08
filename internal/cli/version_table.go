@@ -5,7 +5,21 @@ import (
 	"github.com/muesli/termenv"
 )
 
+type VersionInfo struct {
+	Version  string `json:"version"`
+	BuildTime string `json:"buildTime"`
+}
+
 func printVersionTable() {
+	if isJSONOutput() {
+		versionInfo := VersionInfo{
+			Version:   build.BuildVersion,
+			BuildTime: formatTimestamp(build.BuildTime),
+		}
+		outputJSON(versionInfo)
+		return
+	}
+
 	t, theme := createTable(1)
 
 	row := []interface{}{

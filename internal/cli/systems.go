@@ -59,7 +59,11 @@ var lsSystemCmd = &cobra.Command{
 		}
 
 		CheckError(err)
-		printSystemsTable(systems)
+		if isJSONOutput() {
+			outputJSON(systems)
+		} else {
+			printSystemsTable(systems)
+		}
 	},
 }
 
@@ -80,7 +84,11 @@ var getSystemCmd = &cobra.Command{
 		system, err := arrowhead.Management.GetSystemByID(SystemID)
 		CheckError(err)
 
-		printSystemTable(system)
+		if isJSONOutput() {
+			outputJSON(system)
+		} else {
+			printSystemTable(system)
+		}
 	},
 }
 

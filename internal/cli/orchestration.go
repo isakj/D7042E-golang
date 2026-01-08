@@ -38,10 +38,12 @@ var orchestrateCmd = &cobra.Command{
 		orchestrationResponse, err := arrowhead.Client.Orchestrate(orchestrationRequest)
 		CheckError(err)
 
-		if Compact {
+		if isJSONOutput() {
+			outputJSON(orchestrationResponse)
+		} else if Compact {
 			printOrchestrationResponseCompact(orchestrationResponse)
-			return
+		} else {
+			printOrchestrationResponse(orchestrationResponse)
 		}
-		printOrchestrationResponse(orchestrationResponse)
 	},
 }

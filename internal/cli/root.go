@@ -43,9 +43,11 @@ var ConsumerName string
 var ProviderName string
 var KeystorePath string
 var Compact bool
+var OutputFormat string
 
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&Verbose, "verbose", "v", false, "verbose output")
+	rootCmd.PersistentFlags().StringVarP(&OutputFormat, "output", "o", "table", "Output format (table|json)")
 	rootCmd.AddCommand(versionCmd)
 	rootCmd.AddCommand(envCmd)
 

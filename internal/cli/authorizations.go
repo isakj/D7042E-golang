@@ -46,7 +46,11 @@ var lsAuthsCmd = &cobra.Command{
 			log.Info("No authorizations found")
 			return
 		}
-		printAuthsTable(auths)
+		if isJSONOutput() {
+			outputJSON(auths)
+		} else {
+			printAuthsTable(auths)
+		}
 	},
 }
 
