@@ -4,7 +4,7 @@ import (
 	"github.com/eislab-cps/arrowhead-client-go/pkg/core"
 )
 
-func BuildOrchestrationRequest(requesterSystemName, requesterAddress string, requesterPort int, serviceName string) core.OrchestrationRequest {
+func BuildOrchestrationRequest(requesterSystemName, requesterAddress string, requesterPort int, serviceName string, external bool) core.OrchestrationRequest {
 	orchestrationRequest := core.OrchestrationRequest{}
 	orchestrationRequest.PreferredProviders = []core.PreferredProvider{}
 	orchestrationRequest.Commands = make(map[string]string)
@@ -19,7 +19,7 @@ func BuildOrchestrationRequest(requesterSystemName, requesterAddress string, req
 	orchestrationRequest.OrchestrationFlags.OnlyPreferred = false
 	orchestrationRequest.OrchestrationFlags.OverrideStore = true
 	orchestrationRequest.OrchestrationFlags.ExternalServiceRequest = false
-	orchestrationRequest.OrchestrationFlags.EnableInterCloud = false
+	orchestrationRequest.OrchestrationFlags.EnableInterCloud = external
 	orchestrationRequest.OrchestrationFlags.EnableQoS = false
 	orchestrationRequest.OrchestrationFlags.Matchmaking = true
 	orchestrationRequest.OrchestrationFlags.MetadataSearch = false

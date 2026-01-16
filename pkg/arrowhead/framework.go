@@ -10,30 +10,34 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"sync"
 
 	"github.com/gin-gonic/gin"
 	"software.sslmate.com/src/go-pkcs12"
 
-	"github.com/gin-contrib/cors"
+	"github.com/eislab-cps/arrowhead-client-go/pkg/core"
 	"github.com/eislab-cps/arrowhead-client-go/pkg/rpc"
+	"github.com/gin-contrib/cors"
 	log "github.com/sirupsen/logrus"
 )
 
 type Framework struct {
-	ginHandler        *gin.Engine
-	rpcConfig         *rpc.Config
-	arrowhead         *rpc.RPC
-	systemName        string
-	address           string
-	port              int
-	httpServer        *http.Server
-	tlsCertPath       string
-	tlsPrivateKeyPath string
-	trustStorePath    string
-	pemCertPath       string
-	pemPrivateKeyPath string
-	keyStorePath      string
-	keyStorePassword  string
+	ginHandler         *gin.Engine
+	rpcConfig          *rpc.Config
+	arrowhead          *rpc.RPC
+	systemName         string
+	address            string
+	port               int
+	httpServer         *http.Server
+	tlsCertPath        string
+	tlsPrivateKeyPath  string
+	trustStorePath     string
+	pemCertPath        string
+	pemPrivateKeyPath  string
+	keyStorePath       string
+	keyStorePassword   string
+	orchestrationCache map[string]*core.OrchestrationResponse
+	cacheMu            sync.RWMutex
 }
 
 func CreateFramework() (*Framework, error) {
@@ -47,7 +51,9 @@ func CreateFramework() (*Framework, error) {
 		log.SetLevel(log.DebugLevel)
 	}
 
-	framework := &Framework{}
+	framework := &Framework{
+		orchestrationCache: make(map[string]*core.OrchestrationResponse),
+	}
 	arrowheadTLSStr := os.Getenv("ARROWHEAD_TLS")
 	arrowheadTLS := false
 	if arrowheadTLSStr == "true" || arrowheadTLSStr == "TRUE" {
@@ -181,18 +187,44 @@ func (f *Framework) ServeForever() error {
 	return nil
 }
 
-func (f *Framework) SendRequest(serviceDef string, params *Params) ([]byte, error) {
-	orchestrationRequest := rpc.BuildOrchestrationRequest(f.systemName, f.address, f.port, serviceDef)
-	orchestrationResponse, err := f.arrowhead.Client.Orchestrate(orchestrationRequest)
+func (f *Framework) SendRequest(serviceDef string, params *Params, external bool) ([]byte, error) {
+	var orchestrationResponse *core.OrchestrationResponse
+
+	f.cacheMu.RLock()
+	cached, exists := f.orchestrationCache[serviceDef]
+	f.cacheMu.RUnlock()
+
+	if exists && cached != nil {
+		log.WithFields(log.Fields{"serviceDef": serviceDef, "cached": cached}).Info("Using cached orchestration response")
+		orchestrationResponse = cached
+	} else {
+		log.WithFields(log.Fields{"serviceDef": serviceDef}).Info("Building orchestration request")
+		orchestrationRequest := rpc.BuildOrchestrationRequest(f.systemName, f.address, f.port, serviceDef, external)
+		resp, err := f.arrowhead.Client.Orchestrate(orchestrationRequest)
+		if err != nil {
+			return nil, err
+		}
+
+		if len(resp.Response) == 0 {
+			return nil, fmt.Errorf("Failed to send request to service: %s", serviceDef)
+		}
+
+		orchestrationResponse = &resp
+
+		f.cacheMu.Lock()
+		f.orchestrationCache[serviceDef] = orchestrationResponse
+		f.cacheMu.Unlock()
+	}
+
+	result, err := f.arrowhead.SendRequest(&orchestrationResponse.Response[0], params.QueryParams, params.Payload)
 	if err != nil {
+		f.cacheMu.Lock()
+		delete(f.orchestrationCache, serviceDef)
+		f.cacheMu.Unlock()
 		return nil, err
 	}
 
-	if len(orchestrationResponse.Response) == 0 {
-		return nil, fmt.Errorf("Failed to send request to service: %s", serviceDef)
-	}
-
-	return f.arrowhead.SendRequest(&orchestrationResponse.Response[0], params.QueryParams, params.Payload)
+	return result, nil
 }
 
 func (f *Framework) buildLambda(service Service) func(c *gin.Context) {

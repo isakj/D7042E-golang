@@ -34,7 +34,7 @@ var orchestrateCmd = &cobra.Command{
 		arrowhead, err := rpc.CreateArrowhead(config)
 		CheckError(err)
 
-		orchestrationRequest := rpc.BuildOrchestrationRequest(SystemName, Address, Port, ServiceDefinition)
+		orchestrationRequest := rpc.BuildOrchestrationRequest(SystemName, Address, Port, ServiceDefinition, false)
 		orchestrationResponse, err := arrowhead.Client.Orchestrate(orchestrationRequest)
 		CheckError(err)
 

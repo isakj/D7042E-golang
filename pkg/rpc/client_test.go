@@ -212,7 +212,7 @@ func TestRPCMgmtAddRemoveOrchestration(t *testing.T) {
 	arrowheadTest, err := CreateArrowhead(&systemConfig)
 	assert.Nil(t, err)
 
-	orchestrationRequest := BuildOrchestrationRequest(consumer.SystemName, consumer.Address, consumer.Port, "testservice")
+	orchestrationRequest := BuildOrchestrationRequest(consumer.SystemName, consumer.Address, consumer.Port, "testservice", false)
 	orchestrationResponse, err := arrowheadTest.Client.Orchestrate(orchestrationRequest)
 	assert.Nil(t, err)
 	assert.Len(t, orchestrationResponse.Response, 1)
